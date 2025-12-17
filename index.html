@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Login</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+.app{
+  max-width:420px;
+  margin:0 auto;
+  padding:32px 20px;
+}
+
+/* TOP */
+.top{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin-bottom:22px;
+}
+.icon{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  object-fit:cover;
+}
+.arrow{
+  width:72px;
+  height:6px;
+  background:#2AABEE;
+  border-radius:6px;
+}
+
+/* TEXT */
+h1{
+  font-size:18px;
+  text-align:center;
+  line-height:1.35;
+  margin:0 0 10px;
+}
+p{
+  font-size:14px;
+  text-align:center;
+  color:#707579;
+  margin:0 0 26px;
+}
+a{color:#2AABEE;text-decoration:none}
+
+/* COUNTRY */
+.country{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 0;
+  cursor:pointer;
+}
+.country-name{
+  font-size:16px;
+  color:#2AABEE;
+}
+.country-list{
+  position:absolute;
+  top:38px;
+  left:0;
+  right:0;
+  background:#fff;
+  border:1px solid #E5E5E5;
+  border-radius:6px;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+  display:none;
+  z-index:10;
+  max-height:300px;
+  overflow-y:auto;
+}
+.country-item{
+  padding:10px 14px;
+  font-size:15px;
+  cursor:pointer;
+}
+.country-item:hover{
+  background:#F2F5F8;
+}
+
+/* INPUTS */
+.divider{height:1px;background:#E5E5E5}
+
+.phone-row{
+  display:flex;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid #E5E5E5;
+}
+.phone-row:focus-within{
+  border-bottom-color:#2AABEE;
+}
+.code input{
+  border:0;
+  outline:0;
+  font-size:18px;
+  width:72px;
+}
+.phone{
+  flex:1;
+  border:0;
+  outline:0;
+  font-size:18px;
+}
+.phone::placeholder{
+  color:#C4C7CC;
+  letter-spacing:3px;
+}
+
+/* BUTTONS */
+.buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:36px;
+}
+.cancel{
+  background:none;
+  border:0;
+  color:#2AABEE;
+  font-size:16px;
+  cursor:pointer;
+}
+.next{
+  background:#2AABEE;
+  border:0;
+  color:#fff;
+  font-size:16px;
+  padding:10px 26px;
+  border-radius:22px;
+  cursor:pointer;
+}
+.next:disabled{background:#A9DDF6;cursor:not-allowed}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="top">
+  <img src="tg.png" class="icon" alt="Telegram">
+  <div class="arrow"></div>
+  <img src="fr.png" class="icon" alt="Fragment">
+</div>
+
+<h1>
+Войдите, чтобы использовать аккаунт Telegram
+для <a href="#">fragment.com</a> и
+<a href="#">Fragment Auction Alerts</a>.
+</h1>
+
+<p>
+Введите свой номер телефона в <a href="#">международном формате</a>.
+Подтверждение будет отправлено в Telegram.
+</p>
+
+<div class="country" id="countrySelect">
+  <div class="country-name" id="countryName"></div>
+  <span style="color:#C4C7CC">▾</span>
+  <div class="country-list" id="countryList"></div>
+</div>
+
+<div class="divider"></div>
+
+<div class="phone-row">
+  <div class="code">
+    <input id="code">
+  </div>
+  <input id="phone" class="phone" placeholder="––– ––– –––" inputmode="numeric">
+</div>
+
+<div class="buttons">
+  <button class="cancel" id="cancelBtn">ОТМЕНА</button>
+  <button class="next" id="next" disabled>ДАЛЕЕ</button>
+</div>
+
+</div>
+
+<script>
+const countries = [
+  { name: "Афганистан", code: "93", format: [2, 3, 4] },
+  { name: "Албания", code: "355", format: [3, 3, 3] },
+  { name: "Алжир", code: "213", format: [2, 3, 4] },
+  { name: "Американское Самоа", code: "1", format: [3, 3, 4] },
+  { name: "Андорра", code: "376", format: [3, 3, 3] },
+  { name: "Ангола", code: "244", format: [3, 3, 3] },
+  { name: "Ангилья", code: "1", format: [3, 3, 4] },
+  { name: "Антарктида", code: "672", format: [3, 3] },
+  { name: "Антигуа и Барбуда", code: "1", format: [3, 3, 4] },
+  { name: "Аргентина", code: "54", format: [3, 4, 4] },
+  { name: "Армения", code: "374", format: [2, 3, 2, 2] },
+  { name: "Аруба", code: "297", format: [3, 4] },
+  { name: "Австралия", code: "61", format: [3, 3, 3] },
+  { name: "Австрия", code: "43", format: [3, 3, 3, 3] },
+  { name: "Азербайджан", code: "994", format: [2, 3, 2, 2] },
+  { name: "Багамы", code: "1", format: [3, 3, 4] },
+  { name: "Бахрейн", code: "973", format: [4, 4] },
+  { name: "Бангладеш", code: "880", format: [3, 4, 4] },
+  { name: "Барбадос", code: "1", format: [3, 3, 4] },
+  { name: "Беларусь", code: "375", format: [2, 2, 3, 2, 2] },
+  { name: "Бельгия", code: "32", format: [3, 3, 2, 2] },
+  { name: "Белиз", code: "501", format: [3, 4] },
+  { name: "Бенин", code: "229", format: [2, 2, 2, 2] },
+  { name: "Бермуды", code: "1", format: [3, 3, 4] },
+  { name: "Бутан", code: "975", format: [2, 3, 3] },
+  { name: "Боливия", code: "591", format: [3, 3, 4] },
+  { name: "Бонайре", code: "599", format: [3, 4] },
+  { name: "Босния и Герцеговина", code: "387", format: [2, 3, 3, 3] },
+  { name: "Ботсвана", code: "267", format: [2, 3, 3] },
+  { name: "Бразилия", code: "55", format: [2, 5, 4] },
+  { name: "Британские Виргинские острова", code: "1", format: [3, 3, 4] },
+  { name: "Бруней", code: "673", format: [3, 4] },
+  { name: "Болгария", code: "359", format: [3, 3, 4] },
+  { name: "Буркина-Фасо", code: "226", format: [2, 2, 2, 2] },
+  { name: "Бурунди", code: "257", format: [2, 2, 2, 2] },
+  { name: "Кабо-Верде", code: "238", format: [3, 2, 2] },
+  { name: "Камбоджа", code: "855", format: [2, 3, 3] },
+  { name: "Камерун", code: "237", format: [2, 2, 2, 2] },
+  { name: "Канада", code: "1", format: [3, 3, 4] },
+  { name: "Каймановы острова", code: "1", format: [3, 3, 4] },
+  { name: "ЦАР", code: "236", format: [2, 2, 2, 2] },
+  { name: "Чад", code: "235", format: [2, 2, 2, 2] },
+  { name: "Чили", code: "56", format: [2, 3, 4] },
+  { name: "Китай", code: "86", format: [3, 4, 4] },
+  { name: "Остров Рождества", code: "61", format: [3, 3, 3] },
+  { name: "Кокосовые острова", code: "61", format: [3, 3, 3] },
+  { name: "Колумбия", code: "57", format: [3, 3, 4] },
+  { name: "Коморы", code: "269", format: [3, 2, 2] },
+  { name: "Конго-Браззавиль", code: "242", format: [2, 2, 2, 2] },
+  { name: "Конго-Киншаса", code: "243", format: [2, 3, 4] },
+  { name: "Острова Кука", code: "682", format: [2, 3] },
+  { name: "Коста-Рика", code: "506", format: [4, 4] },
+  { name: "Кот-д'Ивуар", code: "225", format: [2, 2, 2, 2] },
+  { name: "Хорватия", code: "385", format: [2, 3, 3, 3] },
+  { name: "Куба", code: "53", format: [2, 3, 4] },
+  { name: "Кюрасао", code: "599", format: [3, 4] },
+  { name: "Кипр", code: "357", format: [2, 2, 2, 2] },
+  { name: "Чехия", code: "420", format: [3, 3, 3] },
+  { name: "Дания", code: "45", format: [2, 2, 2, 2] },
+  { name: "Джибути", code: "253", format: [2, 2, 2, 2] },
+  { name: "Доминика", code: "1", format: [3, 3, 4] },
+  { name: "Доминиканская Республика", code: "1", format: [3, 3, 4] },
+  { name: "Эквадор", code: "593", format: [2, 3, 4] },
+  { name: "Египет", code: "20", format: [2, 3, 4] },
+  { name: "Сальвадор", code: "503", format: [4, 4] },
+  { name: "Экваториальная Гвинея", code: "240", format: [3, 3, 3] },
+  { name: "Эритрея", code: "291", format: [2, 3, 3] },
+  { name: "Эстония", code: "372", format: [3, 4, 2] },
+  { name: "Эсватини", code: "268", format: [2, 2, 2, 2] },
+  { name: "Эфиопия", code: "251", format: [2, 3, 4] },
+  { name: "Фолклендские острова", code: "500", format: [5] },
+  { name: "Фарерские острова", code: "298", format: [3, 3] },
+  { name: "Фиджи", code: "679", format: [3, 4] },
+  { name: "Финляндия", code: "358", format: [2, 3, 3, 3] },
+  { name: "Франция", code: "33", format: [1, 2, 2, 2, 2] },
+  { name: "Французская Гвиана", code: "594", format: [3, 2, 2, 2] },
+  { name: "Французская Полинезия", code: "689", format: [2, 2, 2, 2] },
+  { name: "Габон", code: "241", format: [2, 2, 2, 2] },
+  { name: "Гамбия", code: "220", format: [3, 4] },
+  { name: "Грузия", code: "995", format: [3, 3, 3] },
+  { name: "Германия", code: "49", format: [3, 3, 4] },
+  { name: "Гана", code: "233", format: [3, 3, 4] },
+  { name: "Гибралтар", code: "350", format: [3, 5] },
+  { name: "Греция", code: "30", format: [3, 3, 4] },
+  { name: "Гренландия", code: "299", format: [2, 2, 2] },
+  { name: "Гренада", code: "1", format: [3, 3, 4] },
+  { name: "Гваделупа", code: "590", format: [3, 2, 2, 2] },
+  { name: "Гуам", code: "1", format: [3, 3, 4] },
+  { name: "Гватемала", code: "502", format: [4, 4] },
+  { name: "Гернси", code: "44", format: [4, 6] },
+  { name: "Гвинея", code: "224", format: [3, 2, 2, 2] },
+  { name: "Гвинея-Бисау", code: "245", format: [3, 4] },
+  { name: "Гайана", code: "592", format: [3, 4] },
+  { name: "Гаити", code: "509", format: [2, 2, 2, 2] },
+  { name: "Гондурас", code: "504", format: [4, 4] },
+  { name: "Гонконг", code: "852", format: [4, 4] },
+  { name: "Венгрия", code: "36", format: [1, 3, 3, 3] },
+  { name: "Исландия", code: "354", format: [3, 4] },
+  { name: "Индия", code: "91", format: [4, 3, 3] },
+  { name: "Индонезия", code: "62", format: [3, 4, 4] },
+  { name: "Иран", code: "98", format: [3, 3, 4] },
+  { name: "Ирак", code: "964", format: [3, 3, 4] },
+  { name: "Ирландия", code: "353", format: [2, 3, 3, 3] },
+  { name: "Остров Мэн", code: "44", format: [4, 6] },
+  { name: "Израиль", code: "972", format: [2, 3, 4] },
+  { name: "Италия", code: "39", format: [3, 3, 4] },
+  { name: "Ямайка", code: "1", format: [3, 3, 4] },
+  { name: "Япония", code: "81", format: [3, 4, 4] },
+  { name: "Джерси", code: "44", format: [4, 6] },
+  { name: "Иордания", code: "962", format: [2, 3, 4] },
+  { name: "Казахстан", code: "7", format: [3, 3, 2, 2] },
+  { name: "Кения", code: "254", format: [3, 3, 3] },
+  { name: "Кирибати", code: "686", format: [2, 4] },
+  { name: "Косово", code: "383", format: [2, 3, 4] },
+  { name: "Кувейт", code: "965", format: [4, 4] },
+  { name: "Кыргызстан", code: "996", format: [3, 3, 2, 2] },
+  { name: "Лаос", code: "856", format: [2, 3, 3] },
+  { name: "Латвия", code: "371", format: [2, 3, 3] },
+  { name: "Ливан", code: "961", format: [2, 3, 4] },
+  { name: "Лесото", code: "266", format: [2, 3, 3] },
+  { name: "Либерия", code: "231", format: [3, 3, 3] },
+  { name: "Ливия", code: "218", format: [2, 3, 4] },
+  { name: "Лихтенштейн", code: "423", format: [3, 3, 3] },
+  { name: "Литва", code: "370", format: [3, 3, 3] },
+  { name: "Люксембург", code: "352", format: [2, 3, 3] },
+  { name: "Макао", code: "853", format: [4, 4] },
+  { name: "Мадагаскар", code: "261", format: [3, 2, 2, 2] },
+  { name: "Малави", code: "265", format: [1, 3, 3] },
+  { name: "Малайзия", code: "60", format: [2, 3, 4] },
+  { name: "Мальдивы", code: "960", format: [3, 4] },
+  { name: "Мали", code: "223", format: [2, 2, 2, 2] },
+  { name: "Мальта", code: "356", format: [4, 4] },
+  { name: "Маршалловы Острова", code: "692", format: [3, 4] },
+  { name: "Мартиника", code: "596", format: [3, 2, 2, 2] },
+  { name: "Мавритания", code: "222", format: [2, 2, 2, 2] },
+  { name: "Маврикий", code: "230", format: [3, 4] },
+  { name: "Майотта", code: "262", format: [3, 2, 2, 2] },
+  { name: "Мексика", code: "52", format: [3, 3, 4] },
+  { name: "Микронезия", code: "691", format: [3, 4] },
+  { name: "Молдова", code: "373", format: [2, 3, 4] },
+  { name: "Монако", code: "377", format: [3, 3, 3] },
+  { name: "Монголия", code: "976", format: [2, 2, 2, 2] },
+  { name: "Черногория", code: "382", format: [2, 3, 3, 3] },
+  { name: "Монтсеррат", code: "1", format: [3, 3, 4] },
+  { name: "Марокко", code: "212", format: [2, 3, 4] },
+  { name: "Мозамбик", code: "258", format: [2, 3, 3] },
+  { name: "Мьянма", code: "95", format: [1, 2, 3, 3] },
+  { name: "Намибия", code: "264", format: [2, 3, 4] },
+  { name: "Науру", code: "674", format: [3, 4] },
+  { name: "Непал", code: "977", format: [2, 3, 3] },
+  { name: "Нидерланды", code: "31", format: [2, 3, 4] },
+  { name: "Новая Каледония", code: "687", format: [3, 2, 2] },
+  { name: "Новая Зеландия", code: "64", format: [3, 3, 4] },
+  { name: "Никарагуа", code: "505", format: [4, 4] },
+  { name: "Нигер", code: "227", format: [2, 2, 2, 2] },
+  { name: "Нигерия", code: "234", format: [3, 3, 4] },
+  { name: "Ниуэ", code: "683", format: [4] },
+  { name: "Остров Норфолк", code: "672", format: [3, 3] },
+  { name: "Северная Корея", code: "850", format: [2, 3, 3] },
+  { name: "Северная Македония", code: "389", format: [2, 3, 3, 3] },
+  { name: "Северные Марианские острова", code: "1", format: [3, 3, 4] },
+  { name: "Норвегия", code: "47", format: [3, 2, 3] },
+  { name: "Оман", code: "968", format: [4, 4] },
+  { name: "Пакистан", code: "92", format: [3, 3, 4] },
+  { name: "Палау", code: "680", format: [3, 4] },
+  { name: "Палестина", code: "970", format: [2, 3, 4] },
+  { name: "Панама", code: "507", format: [4, 4] },
+  { name: "Папуа — Новая Гвинея", code: "675", format: [3, 4] },
+  { name: "Парагвай", code: "595", format: [3, 3, 3] },
+  { name: "Перу", code: "51", format: [3, 3, 3] },
+  { name: "Филиппины", code: "63", format: [3, 3, 4] },
+  { name: "Польша", code: "48", format: [3, 3, 3] },
+  { name: "Португалия", code: "351", format: [3, 3, 3] },
+  { name: "Пуэрто-Рико", code: "1", format: [3, 3, 4] },
+  { name: "Катар", code: "974", format: [2, 3, 4] },
+  { name: "Реюньон", code: "262", format: [3, 2, 2, 2] },
+  { name: "Румыния", code: "40", format: [3, 3, 3] },
+  { name: "Россия", code: "7", format: [3, 3, 2, 2] },
+  { name: "Руанда", code: "250", format: [3, 3, 3] },
+  { name: "Сен-Бартелеми", code: "590", format: [3, 2, 2, 2] },
+  { name: "Сент-Китс и Невис", code: "1", format: [3, 3, 4] },
+  { name: "Сент-Люсия", code: "1", format: [3, 3, 4] },
+  { name: "Сен-Мартен", code: "590", format: [3, 2, 2, 2] },
+  { name: "Сен-Пьер и Микелон", code: "508", format: [3, 2, 2] },
+  { name: "Сент-Винсент и Гренадины", code: "1", format: [3, 3, 4] },
+  { name: "Самоа", code: "685", format: [2, 3] },
+  { name: "Сан-Марино", code: "378", format: [3, 3, 3] },
+  { name: "Сан-Томе и Принсипи", code: "239", format: [3, 3] },
+  { name: "Саудовская Аравия", code: "966", format: [2, 3, 4] },
+  { name: "Сенегал", code: "221", format: [3, 2, 2, 2] },
+  { name: "Сербия", code: "381", format: [2, 3, 3, 3] },
+  { name: "Сейшельские Острова", code: "248", format: [1, 3, 3] },
+  { name: "Сьерра-Леоне", code: "232", format: [2, 3, 3] },
+  { name: "Сингапур", code: "65", format: [4, 4] },
+  { name: "Синт-Мартен", code: "1", format: [3, 3, 4] },
+  { name: "Словакия", code: "421", format: [3, 3, 3] },
+  { name: "Словения", code: "386", format: [2, 3, 3, 3] },
+  { name: "Соломоновы Острова", code: "677", format: [3, 3] },
+  { name: "Сомали", code: "252", format: [1, 3, 3] },
+  { name: "Южная Африка", code: "27", format: [2, 3, 4] },
+  { name: "Южная Корея", code: "82", format: [3, 4, 4] },
+  { name: "Южный Судан", code: "211", format: [3, 3, 4] },
+  { name: "Испания", code: "34", format: [3, 3, 3] },
+  { name: "Шри-Ланка", code: "94", format: [2, 3, 4] },
+  { name: "Судан", code: "249", format: [2, 3, 4] },
+  { name: "Суринам", code: "597", format: [3, 3] },
+  { name: "Швеция", code: "46", format: [3, 2, 2, 2] },
+  { name: "Швейцария", code: "41", format: [2, 3, 2, 2] },
+  { name: "Сирия", code: "963", format: [2, 3, 4] },
+  { name: "Тайвань", code: "886", format: [3, 3, 3] },
+  { name: "Таджикистан", code: "992", format: [2, 3, 2, 2] },
+  { name: "Танзания", code: "255", format: [2, 3, 4] },
+  { name: "Таиланд", code: "66", format: [2, 3, 4] },
+  { name: "Тимор-Лесте", code: "670", format: [3, 4] },
+  { name: "Того", code: "228", format: [2, 2, 2, 2] },
+  { name: "Токелау", code: "690", format: [4] },
+  { name: "Тонга", code: "676", format: [2, 3] },
+  { name: "Тринидад и Тобаго", code: "1", format: [3, 3, 4] },
+  { name: "Тунис", code: "216", format: [2, 3, 4] },
+  { name: "Турция", code: "90", format: [3, 3, 2, 2] },
+  { name: "Туркменистан", code: "993", format: [2, 3, 2, 2] },
+  { name: "Острова Теркс и Кайкос", code: "1", format: [3, 3, 4] },
+  { name: "Тувалу", code: "688", format: [2, 3] },
+  { name: "Уганда", code: "256", format: [3, 3, 4] },
+  { name: "Украина", code: "380", format: [2, 3, 2, 2] },
+  { name: "ОАЭ", code: "971", format: [2, 3, 4] },
+  { name: "Великобритания", code: "44", format: [4, 6] },
+  { name: "США", code: "1", format: [3, 3, 4] },
+  { name: "Уругвай", code: "598", format: [2, 4, 4] },
+  { name: "Узбекистан", code: "998", format: [2, 3, 2, 2] },
+  { name: "Вануату", code: "678", format: [3, 3] },
+  { name: "Ватикан", code: "39", format: [3, 3, 4] },
+  { name: "Венесуэла", code: "58", format: [3, 3, 4] },
+  { name: "Вьетнам", code: "84", format: [3, 3, 4] },
+  { name: "Уоллис и Футуна", code: "681", format: [2, 2, 2] },
+  { name: "Йемен", code: "967", format: [3, 3, 3] },
+  { name: "Замбия", code: "260", format: [2, 3, 4] },
+  { name: "Зимбабве", code: "263", format: [2, 3, 4] }
+];
+
+const code = document.getElementById("code");
+const phone = document.getElementById("phone");
+const countryName = document.getElementById("countryName");
+const next = document.getElementById("next");
+const list = document.getElementById("countryList");
+const select = document.getElementById("countrySelect");
+const cancelBtn = document.getElementById("cancelBtn");
+
+let current = null;
+
+/* INIT */
+code.value = "+";
+
+/* DROPDOWN */
+countries.forEach(c=>{
+  const div = document.createElement("div");
+  div.className = "country-item";
+  div.textContent = c.name;
+  div.onclick = ()=>{
+    setCountry(c);
+    list.style.display = "none";
+  };
+  list.appendChild(div);
+});
+
+select.onclick = ()=>{
+  list.style.display = list.style.display === "block" ? "none" : "block";
+};
+
+document.addEventListener("click",e=>{
+  if(!select.contains(e.target)) list.style.display="none";
+});
+
+/* КНОПКА ОТМЕНА */
+cancelBtn.addEventListener("click", () => {
+  // Сбрасываем все поля
+  code.value = "+";
+  phone.value = "";
+  countryName.textContent = "";
+  current = null;
+  phone.placeholder = "––– ––– –––";
+  next.disabled = true;
+  // Закрываем список стран если открыт
+  list.style.display = "none";
+});
+
+next.addEventListener("click", () => {
+  window.location.href = "kod.html";
+});
+  
+  
+  
+/* SET COUNTRY */
+function setCountry(c){
+  current = c;
+  countryName.textContent = c.name;
+  code.value = "+" + c.code;
+  phone.value = "";
+  phone.placeholder = c.format.map(n=>"9".repeat(n)).join(" ");
+  validate();
+}
+
+/* CODE INPUT — ТОЛЬКО ЦИФРЫ */
+code.addEventListener("keydown",e=>{
+  if((e.key==="Backspace"||e.key==="Delete") && code.selectionStart<=1){
+    e.preventDefault();
+  }
+});
+
+code.addEventListener("input",()=>{
+  let digits = code.value.replace(/\D/g,"");
+  code.value = "+" + digits;
+  code.setSelectionRange(code.value.length, code.value.length);
+
+  // Если код +7, нужно будет определить страну по префиксу номера
+  if(digits === "7") {
+    // Пока ставим Россию по умолчанию
+    current = countries.find(c => c.name === "Россия");
+    if(current) {
+      countryName.textContent = current.name;
+      phone.value = "";
+      phone.placeholder = current.format.map(n=>"9".repeat(n)).join(" ");
+    }
+  } else {
+    // Для остальных кодов ищем страну
+    current = null;
+    let bestMatch = null;
+    let bestLength = 0;
+    
+    for(const c of countries){
+      if(digits.startsWith(c.code) && c.code.length > bestLength){
+        bestMatch = c;
+        bestLength = c.code.length;
+      }
+    }
+    
+    if(bestMatch){
+      setCountry(bestMatch);
+    } else {
+      countryName.textContent="";
+      phone.value="";
+      phone.placeholder="––– ––– –––";
+      next.disabled = true;
+    }
+  }
+});
+
+/* PHONE */
+phone.addEventListener("input",()=>{
+  if(!current){phone.value="";return}
+  
+  let d = phone.value.replace(/\D/g,"");
+  let out="",i=0;
+  current.format.forEach(n=>{
+    if(d.length>i){
+      out+=d.substr(i,n)+" ";
+      i+=n;
+    }
+  });
+  phone.value = out.trim();
+  phone.setSelectionRange(phone.value.length, phone.value.length);
+  
+  // Проверяем префикс для стран с кодом +7
+  if(current.code === "7" && d.length > 0) {
+    const firstDigit = d.charAt(0);
+    
+    // Определяем страну по префиксу
+    if(firstDigit === "7" || firstDigit === "6") {
+      // Казахстан
+      const kz = countries.find(c => c.name === "Казахстан");
+      if(kz && current.name !== "Казахстан") {
+        setCountry(kz);
+      }
+    } else if(firstDigit === "9" || firstDigit === "8" || firstDigit === "3" || firstDigit === "4" || firstDigit === "5") {
+      // Россия
+      const ru = countries.find(c => c.name === "Россия");
+      if(ru && current.name !== "Россия") {
+        setCountry(ru);
+      }
+    }
+  }
+  
+  validate();
+});
+
+function validate(){
+  if(!current){next.disabled=true;return}
+  const need = current.format.reduce((a,b)=>a+b,0);
+  next.disabled = phone.value.replace(/\D/g,"").length !== need;
+}
+</script>
+</body>
+</html>

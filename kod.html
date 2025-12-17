@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Код подтверждения</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  background:linear-gradient(180deg,#f6f8fb,#ffffff);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+.app{
+  width:100%;
+  max-width:420px;
+  padding:24px 22px 40px;
+}
+
+/* MONKEY */
+.monkey-wrap{
+  display:flex;
+  justify-content:center;
+  margin-top:6px;
+  margin-bottom:12px;
+}
+.monkey{
+  font-size:96px;
+  font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  animation:peek 3.5s ease-in-out infinite;
+  transform-origin:center;
+}
+@keyframes peek{
+  0%,100%{transform:translateY(0) scale(1)}
+  40%{transform:translateY(-4px) scale(1.03)}
+  60%{transform:translateY(0) scale(1)}
+}
+
+h1{
+  font-size:20px;
+  text-align:center;
+  margin:0 0 8px;
+}
+
+p{
+  font-size:14px;
+  text-align:center;
+  color:#707579;
+  margin:0 0 28px;
+}
+
+/* INPUT */
+.code-box{
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.06);
+  padding:22px 18px 26px;
+}
+
+.label{
+  font-size:13px;
+  color:#8a8f98;
+  margin-bottom:10px;
+}
+
+input{
+  width:100%;
+  border:0;
+  outline:0;
+  font-size:26px;
+  letter-spacing:10px;
+  text-align:center;
+}
+
+input::placeholder{color:#c4c7cc}
+
+.hint{
+  margin-top:14px;
+  font-size:13px;
+  color:#707579;
+  text-align:center;
+}
+
+/* BUTTONS */
+.buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:34px;
+}
+
+.cancel{
+  background:none;
+  border:0;
+  color:#2AABEE;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.next{
+  background:#2AABEE;
+  border:0;
+  color:#fff;
+  font-size:16px;
+  padding:10px 28px;
+  border-radius:22px;
+  cursor:pointer;
+}
+
+.next:disabled{
+  background:#a9ddf6;
+  cursor:not-allowed;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="monkey-wrap">
+    <div class="monkey">🙈</div>
+  </div>
+
+  <h1>Введите код</h1>
+  <p>Мы отправили код в приложение Telegram на вашем устройстве</p>
+
+  <div class="code-box">
+    <div class="label">Код из Telegram</div>
+    <input id="code" inputmode="numeric" placeholder="•••••" maxlength="5" />
+    <div class="hint">Мы заботимся о безопасности ваших данных</div>
+  </div>
+
+  <div class="buttons">
+    <button class="cancel" id="cancel">ОТМЕНА</button>
+    <button class="next" id="next" disabled>ДАЛЕЕ</button>
+  </div>
+
+</div>
+
+<script>
+const input = document.getElementById('code');
+const next = document.getElementById('next');
+const cancel = document.getElementById('cancel');
+
+// только цифры + максимум 5
+input.addEventListener('input',()=>{
+  input.value = input.value.replace(/\D/g,'').slice(0,5);
+  next.disabled = input.value.length !== 5;
+});
+
+next.addEventListener('click',()=>{
+  window.location.href = 'aunt.html';
+});
+  
+  
+  
+// отмена -> назад в первый файл
+cancel.addEventListener('click',()=>{
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>

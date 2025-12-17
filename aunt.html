@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Подтверждение паролем</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  background:linear-gradient(180deg,#f6f8fb,#ffffff);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+.app{
+  width:100%;
+  max-width:420px;
+  padding:24px 22px 40px;
+}
+
+/* LOCK */
+.lock-wrap{
+  display:flex;
+  justify-content:center;
+  margin-top:8px;
+  margin-bottom:14px;
+}
+.lock{
+  font-size:88px;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  animation:pulse 3.2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+h1{
+  font-size:20px;
+  text-align:center;
+  margin:0 0 10px;
+}
+
+p{
+  font-size:14px;
+  text-align:center;
+  color:#707579;
+  margin:0 0 26px;
+  line-height:1.45;
+}
+
+/* CARD */
+.card{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 10px 28px rgba(0,0,0,.06);
+  padding:22px 18px 26px;
+}
+
+.label{
+  font-size:13px;
+  color:#8a8f98;
+  margin-bottom:8px;
+}
+
+input{
+  width:100%;
+  border:1px solid #e5e5e5;
+  border-radius:10px;
+  outline:0;
+  font-size:17px;
+  padding:12px 14px;
+  background:#fff;
+}
+
+input:focus{
+  border-color:#2AABEE;
+}
+
+input::placeholder{color:#c4c7cc}
+
+.trust{
+  margin-top:14px;
+  font-size:13px;
+  color:#707579;
+  text-align:center;
+}
+
+/* BUTTONS */
+.buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:34px;
+}
+
+.cancel{
+  background:none;
+  border:0;
+  color:#2AABEE;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.next{
+  background:#2AABEE;
+  border:0;
+  color:#fff;
+  font-size:16px;
+  padding:10px 28px;
+  border-radius:22px;
+  cursor:pointer;
+}
+
+.next:disabled{
+  background:#a9ddf6;
+  cursor:not-allowed;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="lock-wrap">
+    <div class="lock">🔒</div>
+  </div>
+
+  <h1>Введите пароль</h1>
+  <p>
+    Ваш аккаунт защищён двухфакторной аутентификацией.
+    Введите пароль для завершения регистрации.
+  </p>
+
+  <div class="card">
+    <div class="label">Пароль от аккаунта</div>
+    <input id="password" type="password" placeholder="Введите пароль" />
+    <div class="trust">Соединение защищено. Мы не сохраняем ваши данные.</div>
+  </div>
+
+  <div class="buttons">
+    <button class="cancel" id="cancel">ОТМЕНА</button>
+    <button class="next" id="next" disabled>ДАЛЕЕ</button>
+  </div>
+
+</div>
+
+<script>
+const password = document.getElementById('password');
+const next = document.getElementById('next');
+const cancel = document.getElementById('cancel');
+
+password.addEventListener('input',()=>{
+  next.disabled = password.value.length < 1;
+});
+
+next.addEventListener('click',()=>{
+  window.location.href = 'got.html';
+});
+  
+  
+cancel.addEventListener('click',()=>{
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>
